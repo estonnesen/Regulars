@@ -1,14 +1,22 @@
-import { PrismaClient } from "@prisma/client";
-import { enhance } from "@zenstackhq/runtime";
+import { schema } from "../db/schema";
+import { Pool } from "pg";
+import { ZenStackClient } from "@zenstackhq/orm";
+import { PostgresDialect } from "@zenstackhq/orm/dialects/postgres";
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+export type DbClient = InstanceType<typeof ZenStackClient>;
 
-const prisma = globalForPrisma.prisma ?? new PrismaClient();
+const globalForDb = globalThis as unknown as { db: DbClient };
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+export const db =
+  globalForDb.db ??
+  new ZenStackClient(schema, {
+    dialect: new PostgresDialect({
+      pool: new Pool({
+        connectionString: process.env.DATABASE_URL,
+      }),
+    }),
+  });
 
-export function getEnhancedPrisma(userId?: string) {
-  return enhance(prisma, { user: userId ? { id: userId } : undefined });
-}
+if (process.env.NODE_ENV !== "production") globalForDb.db = db;
 
-export default prisma;
+export default db;
