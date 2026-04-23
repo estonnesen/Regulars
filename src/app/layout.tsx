@@ -6,7 +6,7 @@ import {
   Show,
   UserButton,
 } from "@clerk/nextjs";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Monoton, Caveat } from "next/font/google";
 import Link from "next/link";
 import { ensureClerkUser } from "@/lib/clerk-user";
 import "./globals.css";
@@ -19,6 +19,20 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const monoton = Monoton({
+  variable: "--font-monoton",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const caveat = Caveat({
+  variable: "--font-caveat",
+  weight: ["400", "500", "700"],
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -36,7 +50,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${monoton.variable} ${caveat.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-[linear-gradient(180deg,#fffaf0_0%,#fffdf8_35%,#f6f1e8_100%)] text-foreground">
         <ClerkProvider>

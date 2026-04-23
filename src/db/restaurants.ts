@@ -1,4 +1,4 @@
-import type { DbClient } from "@/lib/db";
+import { type DbClient } from "@/lib/db";
 
 // Restaurant queries
 // TODO: implement as models are defined in schema.zmodel
