@@ -44,3 +44,6 @@ next-env.d.ts
 /src/db/schema.ts
 /src/db/models.ts
 /src/db/input.ts
+
+# clerk configuration (can include secrets)
+/.clerk/

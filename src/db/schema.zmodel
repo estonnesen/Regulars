@@ -3,5 +3,90 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Models will be added here as features are built out.
-// Run `npx zen generate` after making changes.
+// Run `npm run generate` after making changes.
+
+model Address {
+  id          String       @id @default(uuid())
+  street1     String       @db.VarChar(128)
+  street2     String?      @db.VarChar(128)
+  city        String       @db.VarChar(64)
+  state       String       @db.VarChar(64)
+  zip         String       @db.VarChar(16)
+  country     String       @db.VarChar(64)
+  notes       String?
+
+  users       User[]
+  restaurants Restaurant[]
+}
+
+model User {
+  id          String       @id @default(uuid())
+  clerkId     String       @unique
+  firstName   String       @db.VarChar(64)
+  lastName    String       @db.VarChar(64)
+  email       String       @unique @db.VarChar(255)
+  addressId   String?
+  createdAt   DateTime     @default(now())
+
+  address     Address?     @relation(fields: [addressId], references: [id])
+  restaurants Restaurant[]
+  checkIns    CheckIn[]
+  statuses    Status[]
+}
+
+model Restaurant {
+  id        String    @id @default(uuid())
+  name      String    @db.VarChar(255)
+  ownerId   String
+  addressId String?
+  createdAt DateTime  @default(now())
+
+  owner     User      @relation(fields: [ownerId], references: [id])
+  address   Address?  @relation(fields: [addressId], references: [id])
+  tiers     Tier[]
+  checkIns  CheckIn[]
+  statuses  Status[]
+  qrCodes   QrCode[]
+}
+
+model Tier {
+  id             String     @id @default(uuid())
+  restaurantId   String
+  name           String     @db.VarChar(64)
+  visitThreshold Int
+  windowDays     Int?   // null = all-time; e.g. 30 = rolling 30-day window
+
+  restaurant     Restaurant @relation(fields: [restaurantId], references: [id])
+  statuses       Status[]
+}
+
+model Status {
+  id           String     @id @default(uuid())
+  userId       String
+  restaurantId String
+  tierId       String
+  earnedAt     DateTime   @default(now())
+
+  user         User       @relation(fields: [userId], references: [id])
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  tier         Tier       @relation(fields: [tierId], references: [id])
+}
+
+model CheckIn {
+  id           String     @id @default(uuid())
+  userId       String
+  restaurantId String
+  checkInTime  DateTime   @default(now())
+
+  user         User       @relation(fields: [userId], references: [id])
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+}
+
+model QrCode {
+  id           String     @id @default(uuid())
+  restaurantId String
+  date         DateTime   @db.Date
+  expiresAt    DateTime
+
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+}
